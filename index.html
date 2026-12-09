@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sentinel | Fraud Intelligence</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">S</div>
+
+            <div>
+                <strong>sentinel</strong>
+                <span>FRAUD INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-item active" href="#overview">
+                <span class="nav-icon">▦</span> Overview
+            </a>
+
+            <a class="nav-item" href="#analyzer">
+                <span class="nav-icon">⌕</span> Transaction analysis
+            </a>
+
+            <a class="nav-item" href="#activity">
+                <span class="nav-icon">◷</span> Recent activity
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="model-status">
+                <span class="pulse"></span>
+
+                <div>
+                    <b>Model is active</b>
+                    <small>Random Forest pipeline</small>
+                </div>
+            </div>
+
+            <div class="sidebar-foot">
+                CREDIT CARD FRAUD DATASET<br>
+                HISTORICAL DEMO ENVIRONMENT
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+    <main class="main-content" id="overview">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <div class="eyebrow">
+                    RISK & SECURITY / OVERVIEW
+                </div>
+
+                <h1>Fraud intelligence</h1>
+
+                <p class="subheading">
+                    Monitor transaction patterns and investigate suspicious activity.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="environment">
+                    <i></i> DEMO ENVIRONMENT
+                </span>
+
+                <div class="avatar">FD</div>
+
+            </div>
+
+        </header>
+
+
+        <!-- NOTICE -->
+        <section class="notice">
+
+            <span class="notice-icon">i</span>
+
+            <span>
+                <b>Historical dataset dashboard.</b>
+                Metrics and charts describe the uploaded Kaggle dataset;
+                they are not live bank transactions.
+            </span>
+
+        </section>
+
+
+        <!-- KPI CARDS -->
+        <section class="kpi-grid">
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>Total transactions</span>
+                    <span class="kpi-icon blue">▤</span>
+                </div>
+
+                <div class="kpi-value">
+                    {{ "{:,}".format(total_transactions) }}
+                </div>
+
+                <div class="kpi-foot">
+                    Cleaned dataset records
+                </div>
+
+            </article>
+
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>Fraud cases</span>
+                    <span class="kpi-icon red">⚑</span>
+                </div>
+
+                <div class="kpi-value">
+                    {{ "{:,}".format(fraud_count) }}
+                </div>
+
+                <div class="kpi-foot">
+                    <span class="red-text">
+                        {{ "%.3f"|format(fraud_rate) }}%
+                    </span>
+                    of all transactions
+                </div>
+
+            </article>
+
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>Legitimate cases</span>
+                    <span class="kpi-icon green">✓</span>
+                </div>
+
+                <div class="kpi-value">
+                    {{ "{:,}".format(legitimate_count) }}
+                </div>
+
+                <div class="kpi-foot">
+                    Classified as non-fraud in source data
+                </div>
+
+            </article>
+
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>Transaction volume</span>
+                    <span class="kpi-icon purple">↗</span>
+                </div>
+
+                <div class="kpi-value">
+                    ${{ "{:,.0f}".format(total_amount) }}
+                </div>
+
+                <div class="kpi-foot">
+                    Sum of historical transaction amounts
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- CHARTS -->
+        <section class="chart-grid">
+
+            <article class="panel chart-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Transaction activity</h2>
+
+                        <p>
+                            Historical transaction count by elapsed-time period
+                        </p>
+                    </div>
+
+                    <span class="chart-tag">DATASET VIEW</span>
+
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="trendChart"></canvas>
+                </div>
+
+            </article>
+
+
+            <article class="panel chart-panel distribution-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Class distribution</h2>
+
+                        <p>
+                            Fraud vs. legitimate records
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="doughnut-wrap">
+                    <canvas id="classChart"></canvas>
+                </div>
+
+                <div class="legend">
+
+                    <div>
+                        <span class="legend-dot legit-dot"></span>
+                        <span>Legitimate</span>
+                        <b>{{ "{:,}".format(legitimate_count) }}</b>
+                    </div>
+
+                    <div>
+                        <span class="legend-dot fraud-dot"></span>
+                        <span>Fraud</span>
+                        <b>{{ "{:,}".format(fraud_count) }}</b>
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- ANALYZER AND RECENT TRANSACTIONS -->
+        <section class="lower-grid">
+
+
+            <!-- TRANSACTION ANALYZER -->
+            <article class="panel analyzer-panel" id="analyzer">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <div class="section-kicker">
+                            MODEL INFERENCE
+                        </div>
+
+                        <h2>Analyze a transaction</h2>
+
+                        <p>
+                            Choose a row from the cleaned dataset.
+                            Technical PCA features stay hidden.
+                        </p>
+
+                    </div>
+
+                    <span class="shield-icon">⌑</span>
+
+                </div>
+
+
+                <form method="POST" class="analyzer-form">
+
+                    <label for="transaction_id">
+                        Transaction reference ID
+                    </label>
+
+                    <div class="input-row">
+
+                        <input
+                            type="number"
+                            id="transaction_id"
+                            name="transaction_id"
+                            min="0"
+                            max="{{ max_id }}"
+                            value="{{ selected_id }}"
+                            placeholder="e.g. 1200"
+                            required
+                        >
+
+                        <button type="submit">
+                            Run analysis <span>→</span>
+                        </button>
+
+                    </div>
+
+                    <div class="helper">
+                        Enter a row ID between 0 and
+                        {{ "{:,}".format(max_id) }}.
+                        The model receives all 30 required features behind the scenes.
+                    </div>
+
+                </form>
+
+
+                {% if error %}
+
+                    <div class="error-box">
+                        {{ error }}
+                    </div>
+
+                {% endif %}
+
+
+                {% if prediction %}
+
+                <div class="prediction-card
+                    {% if prediction.probability >= 50 %}
+                        prediction-fraud
+                    {% else %}
+                        prediction-safe
+                    {% endif %}">
+
+                    <div class="prediction-head">
+
+                        <div>
+
+                            <div class="section-kicker">
+                                MODEL RESULT · TRANSACTION #{{ prediction.id }}
+                            </div>
+
+                            <h3>
+                                {{ prediction.label }} transaction
+                            </h3>
+
+                            <p>
+                                {{ prediction.risk }} · Threshold 50%
+                            </p>
+
+                        </div>
+
+                        <div class="result-symbol">
+                            {% if prediction.probability >= 50 %}
+                                ⚑
+                            {% else %}
+                                ✓
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+
+                    <div class="probability-row">
+
+                        <span>Estimated fraud probability</span>
+
+                        <strong>
+                            {{ "%.4f"|format(prediction.probability) }}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="probability-track">
+
+                        <div style="width: {{ [prediction.probability, 100]|min }}%">
+                        </div>
+
+                    </div>
+
+
+                    <div class="transaction-meta">
+
+                        <div>
+                            <small>Transaction amount</small>
+                            <b>${{ "%.2f"|format(prediction.amount) }}</b>
+                        </div>
+
+                        <div>
+                            <small>Elapsed time value</small>
+                            <b>{{ "%.0f"|format(prediction.time) }} sec</b>
+                        </div>
+
+                        <div>
+                            <small>Source dataset label</small>
+
+                            <b>
+                                {% if prediction.actual == 1 %}
+                                    Fraud
+                                {% else %}
+                                    Legitimate
+                                {% endif %}
+                            </b>
+                        </div>
+
+                    </div>
+
+
+                    <div class="validation-note">
+                        Development check: compare the model result with
+                        the source dataset label. This label is for offline evaluation only.
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </article>
+
+
+            <!-- RECENT TRANSACTIONS -->
+            <article class="panel activity-panel" id="activity">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <h2>Recent dataset records</h2>
+
+                        <p>
+                            Latest rows in the cleaned dataset
+                        </p>
+                    </div>
+
+                    <span class="chart-tag">SOURCE DATA</span>
+
+                </div>
+
+
+                <div class="table-scroll">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>REFERENCE</th>
+                                <th>AMOUNT</th>
+                                <th>SOURCE LABEL</th>
+                                <th></th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for tx in recent_transactions %}
+
+                            <tr>
+
+                                <td>
+                                    <b>#{{ tx.id }}</b>
+                                </td>
+
+                                <td>
+                                    ${{ "%.2f"|format(tx.amount) }}
+                                </td>
+
+                                <td>
+
+                                    {% if tx.actual_class == 1 %}
+
+                                        <span class="badge badge-fraud">
+                                            Fraud
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge badge-safe">
+                                            Legitimate
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <button
+                                        class="analyze-link"
+                                        type="button"
+                                        onclick="selectTransaction({{ tx.id }})"
+                                    >
+                                        Analyze
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="table-note">
+                    Selecting Analyze fills the transaction reference above.
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            Sentinel Fraud Intelligence
+            <span>•</span>
+            Machine Learning Demonstration
+            <span>•</span>
+            Not a live payment monitoring system
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- CHART JAVASCRIPT -->
+<script>
+
+    const trendLabels = {{ trend_labels|tojson }};
+    const transactionCounts = {{ trend_transactions|tojson }};
+    const fraudCounts = {{ trend_frauds|tojson }};
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+    Chart.defaults.color = "#8792a7";
+
+
+    // Transaction trend chart
+    new Chart(document.getElementById("trendChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: trendLabels,
+
+            datasets: [
+
+                {
+                    label: "All transactions",
+                    data: transactionCounts,
+                    borderColor: "#4778f5",
+                    backgroundColor: "rgba(71,120,245,.10)",
+                    fill: true,
+                    tension: .38,
+                    borderWidth: 2,
+                    pointRadius: 2
+                },
+
+                {
+                    label: "Fraud cases",
+                    data: fraudCounts,
+                    borderColor: "#e45b78",
+                    backgroundColor: "rgba(228,91,120,.06)",
+                    fill: false,
+                    tension: .38,
+                    borderWidth: 2,
+                    pointRadius: 2
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 7,
+                        padding: 18
+                    }
+                }
+
+            },
+
+            scales: {
+
+                x: {
+                    grid: {
+                        display: false
+                    },
+
+                    ticks: {
+                        maxTicksLimit: 7
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+
+                    grid: {
+                        color: "#eef1f6"
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // Fraud vs legitimate doughnut chart
+    new Chart(document.getElementById("classChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: ["Legitimate", "Fraud"],
+
+            datasets: [{
+
+                data: [
+                    {{ legitimate_count }},
+                    {{ fraud_count }}
+                ],
+
+                backgroundColor: [
+                    "#4778f5",
+                    "#e45b78"
+                ],
+
+                borderWidth: 0,
+                hoverOffset: 5
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "76%",
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+
+        }
+
+    });
+
+
+    // Fill transaction ID when Analyze is clicked
+    function selectTransaction(id) {
+
+        document.getElementById("transaction_id").value = id;
+
+        document.getElementById("analyzer").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    }
+
+</script>
+
+</body>
+</html>
