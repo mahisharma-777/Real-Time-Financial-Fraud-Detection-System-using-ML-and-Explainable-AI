@@ -1,6 +1,6 @@
 # Real-Time Financial Fraud Detection System using Machine Learning and Explainable AI
 
-> **Beginner-friendly project report \| GitHub README**
+>  project report \| GitHub README**
 
 ## 1. Project Overview
 
